@@ -1,0 +1,22 @@
+# 로컬 전용 설정 · 서명 키 (저장소에 올리지 않습니다)
+local.properties
+keystore.properties
+*.jks
+*.keystore
+release-keystore.jks
+
+# Firebase 설정 파일 (샘플은 app/google-services.json.example)
+app/google-services.json
+
+# 빌드 산출물
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.DS_Store

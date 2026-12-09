@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+      위치는 "앱을 연 동안, [도착 인증하기] / [📍 내 위치 공유/갱신] 을 누를 때"만 사용합니다.
+      ACCESS_BACKGROUND_LOCATION 은 의도적으로 선언하지 않습니다.
+      (24시간 추적 앱으로 보이지 않게 하는 것이 이 앱의 핵심 설계입니다.)
+    -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!--
+      Android 11+ 패키지 가시성: 카카오톡이 설치돼 있는지 확인하고 초대 카드를 보내기 위해 필요합니다.
+      미설치 기기에서는 KakaoInviteHelper 가 Intent.ACTION_SEND 시스템 공유로 폴백합니다.
+    -->
+    <queries>
+        <package android:name="com.kakao.talk" />
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".LopApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Lop"
+        tools:targetApi="31">
+
+        <!-- 국내 지도: 네이버 지도 SDK (gradle.properties 의 NAVER_MAP_CLIENT_ID) -->
+        <meta-data
+            android:name="com.naver.maps.map.NCP_KEY_ID"
+            android:value="${naverMapsClientId}" />
+
+        <!-- 해외 지도: Google Maps SDK for Android (gradle.properties 의 GOOGLE_MAPS_API_KEY) -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${googleMapsApiKey}" />
+
+        <!-- AdMob: 구글에서 제공하는 테스트 App ID (그대로 두면 실제 과금이 발생하지 않습니다) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+
+        <!-- 카카오 SDK v2 는 LopApp 에서 BuildConfig.KAKAO_NATIVE_APP_KEY 로 초기화합니다. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- 초대 링크(https://lop.app/r/CODE)로 앱 열기 -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="lop.app"
+                    android:pathPrefix="/r" />
+            </intent-filter>
+
+            <!--
+              카카오링크 커스텀 스킴: kakao{NATIVE_APP_KEY}://kakaolink
+              ${kakaoScheme} 는 build.gradle.kts 의 manifestPlaceholders 에서 채워집니다.
+              (앱 키가 비어 있으면 "kakao" 로 들어가고, 이 필터는 아무 것도 받지 않습니다.)
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="${kakaoScheme}"
+                    android:host="kakaolink" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

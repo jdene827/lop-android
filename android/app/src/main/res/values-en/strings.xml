@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English (en) locale. Korean default lives in values/strings.xml. -->
+    <!-- Play Store English listing name: Last One Pays (short: LOP) -->
+    <string name="app_name">Last One Pays</string>
+    <string name="app_short_name">LOP</string>
+    <string name="app_tagline">Arrive first, win the bet</string>
+    <string name="app_version">v0.0.06 (0006)</string>
+    <string name="invite_link_prefix">https://lop.app/r/</string>
+
+    <string name="status_pending">Waiting for everyone to agree</string>
+    <string name="status_active">In progress</string>
+    <string name="status_settled">Settled</string>
+    <string name="agree_cta">👍 OK, I accept</string>
+    <string name="agree_done">OK</string>
+    <string name="agree_waiting">Waiting</string>
+    <string name="agree_all_done">Everyone agreed — the bet is on</string>
+    <string name="edit_penalty">✏️ Edit penalty</string>
+    <string name="custom_penalty">Custom</string>
+    <string name="share_my_location">📍 Share my location</string>
+    <string name="kakao_invite">💬 Invite via KakaoTalk</string>
+    <string name="create_room">＋  Create New Plan</string>
+    <string name="live_rooms">In Progress</string>
+    <string name="past_rooms">Past Plans</string>
+    <string name="join_by_code">Join by Invite Code</string>
+    <string name="join_code_placeholder">6-digit code</string>
+    <string name="join_button">Join</string>
+    <string name="no_live_rooms">No upcoming plans yet.\nCreate one and share the link!</string>
+    <string name="no_past_rooms">No past plans.</string>
+    <string name="privacy_notice">Location is checked only while the app is open when you verify arrival or tap [Share Location].\nBackground tracking is not used.</string>
+    <string name="my_nickname">My Nickname</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="hero_badge">⏰ Arrive first, win the bet</string>
+    <string name="hero_title_1">The late person\n</string>
+    <string name="hero_title_accent">pays</string>
+    <string name="hero_title_2">.</string>
+    <string name="hero_desc">Verify arrival once at the meeting place.\nLateness is calculated automatically and only result cards are shared.</string>
+    <string name="join_not_found">Room not found with that code.</string>
+    <string name="create_room_title">Create New Plan</string>
+    <string name="room_name">Plan Name</string>
+    <string name="room_name_placeholder">e.g. Weekend Study Meetup</string>
+    <string name="date_time">Date &amp; Time</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="meeting_place">Meeting Place</string>
+    <string name="tap_map_pin">Tap map to drop a pin</string>
+    <string name="place_name">Place Name</string>
+    <string name="place_name_placeholder">e.g. Enter place name</string>
+    <string name="grace_period">Grace Period</string>
+    <string name="minutes">min</string>
+    <string name="friends_title">Friends Together</string>
+    <string name="friend_nickname">Friend Nickname</string>
+    <string name="add">Add</string>
+    <string name="create_room_action">Create Room</string>
+    <string name="hs_agreed_ok">OK %1$d/%2$d</string>
+    <string name="hs_late_in_progress">Late</string>
+    <string name="hs_minutes_elapsed">+%1$d min</string>
+    <string name="hs_starting_soon">Soon</string>
+    <string name="hs_time_left">%1$s left</string>
+    <string name="hs_scheduled">Scheduled</string>
+    <string name="hs_all_ok_starting">All OK · Starting soon</string>
+    <string name="hs_penalty_waiting">Penalty OK %1$d/%2$d · Waiting for %3$s</string>
+    <string name="hs_arrived_count">%1$d/%2$d arrived</string>
+    <string name="hs_moving_count">%1$d moving</string>
+    <string name="hs_most_late">Latest %1$s · %2$d min</string>
+    <string name="hs_no_show_count">%1$d no-show</string>
+    <string name="hs_all_on_time">Everyone on time 🎉</string>
+
+    <!-- Create Room & Penalty Strings -->
+    <string name="picked_location_map">Picked on map</string>
+    <string name="custom_input">Custom input</string>
+    <string name="map_pin_guide">Tap the map to set a destination pin. Friends will see the same location.</string>
+    <string name="no_map_coord_guide">If no map location is picked, only the place name will be shown.</string>
+    <string name="friends_guide">More friends can join via invite link</string>
+    <string name="penalty_guide">2-step combo · To whom / What</string>
+    <string name="grace_guide">Forgiven within this time</string>
+    <string name="none">None</string>
+    <string name="minutes_format">%1$d min</string>
+    <string name="create_room_notice_1">The plan doesn\'t start immediately. Countdown begins once everyone accepts the penalty.</string>
+    <string name="create_room_notice_2">Location is used only while open. 24h background tracking is never used.</string>
+
+    <string name="penalty_step_who">To Whom</string>
+    <string name="penalty_step_who_desc">Target Group</string>
+    <string name="penalty_who_all_except_first">Everyone except 1st</string>
+    <string name="penalty_who_late_only">Latecomers only</string>
+    <string name="penalty_who_last_only">Last place only</string>
+    <string name="penalty_solo_title">Last place solo penalty</string>
+    <string name="penalty_solo_body">The last arrival pays alone · No draw or split</string>
+
+    <string name="penalty_step_what">What Penalty</string>
+    <string name="penalty_step_what_desc">Penalty Content</string>
+    <string name="penalty_what_fine">Fine</string>
+    <string name="penalty_what_treat">Treat / Buy Meal</string>
+    <string name="penalty_what_preset">Fun Presets</string>
+    <string name="penalty_what_custom">Custom</string>
+
+    <string name="fine_per_10min">Fine per 10 min late</string>
+    <string name="fine_cap">Maximum Cap</string>
+    <string name="fine_hint">Lateness is rounded up to 10-minute intervals up to the maximum cap.</string>
+    <string name="treat_item">Treat Item Name</string>
+    <string name="treat_item_placeholder">e.g. Buy Starbucks Coffee</string>
+    <string name="treat_kind">Category</string>
+    <string name="treat_coffee">☕️ Coffee</string>
+    <string name="treat_meal">🍱 Meal</string>
+    <string name="treat_drink">🍺 Drink</string>
+    <string name="treat_dessert">🍰 Dessert</string>
+    <string name="preset_select">Select Penalty Preset</string>
+    <string name="custom_title_label">Penalty Title</string>
+    <string name="custom_title_placeholder">e.g. Buy coffee next meet</string>
+    <string name="custom_rule_label">Detailed Rule</string>
+    <string name="custom_rule_placeholder">e.g. If late over 10 min, buy coffee for everyone</string>
+    <string name="invite_code">Invite Code</string>
+    <string name="copy_link">Copy Link</string>
+    <string name="copied">Copied!</string>
+    <string name="search_place_hint">Search place or address</string>
+    <string name="search">Search</string>
+    <string name="current_location">📍 My Location</string>
+    <string name="searching">Searching…</string>
+    <string name="search_failed">Location not found.</string>
+
+    <!-- invite_link_prefix, admob_* ids are intentionally not repeated here:
+         non-translatable values stay in values/strings.xml and are used as-is. -->
+</resources>

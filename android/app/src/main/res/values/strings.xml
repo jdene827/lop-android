@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 국내(한국어) 기본 리소스. 영문 이름은 values-en/strings.xml 참고 (Last One Pays / LOP). -->
+    <string name="app_name">선착순</string>
+    <string name="app_short_name">선착순</string>
+    <string name="app_tagline">먼저 오면 이기는 약속</string>
+    <string name="app_version">v0.0.06 (0006)</string>
+    <string name="kakao_invite">💬 카카오톡으로 초대</string>
+    <string name="invite_link_prefix">https://lop.app/r/</string>
+
+    <!-- 벌칙 합의(전원 OK) 흐름 -->
+    <string name="status_pending">벌칙 합의 대기</string>
+    <string name="status_active">진행 중</string>
+    <string name="status_settled">정산 완료</string>
+    <string name="agree_cta">👍 이 벌칙에 OK</string>
+    <string name="agree_done">OK 완료</string>
+    <string name="agree_waiting">대기 중</string>
+    <string name="agree_all_done">전원 OK! 약속이 시작됐어요</string>
+    <string name="edit_penalty">✏️ 벌칙 수정</string>
+    <string name="custom_penalty">직접 만들기</string>
+    <string name="share_my_location">📍 내 위치 공유/갱신</string>
+    <string name="create_room">＋  새 약속 만들기</string>
+    <string name="live_rooms">진행 중인 약속</string>
+    <string name="past_rooms">지난 약속</string>
+    <string name="join_by_code">초대 코드로 입장</string>
+    <string name="join_code_placeholder">6자리 코드</string>
+    <string name="join_button">입장</string>
+    <string name="no_live_rooms">아직 예정된 약속이 없어요.\n만들고 링크만 던지면 끝!</string>
+    <string name="no_past_rooms">지난 약속이 없어요.</string>
+    <string name="privacy_notice">위치는 앱을 연 동안, 도착 인증이나 [내 위치 공유] 를 누를 때만 확인합니다.\n백그라운드 위치 추적은 사용하지 않습니다.</string>
+    <string name="my_nickname">내 닉네임</string>
+    <string name="save">저장</string>
+    <string name="cancel">취소</string>
+    <string name="hero_badge">⏰ 먼저 오면 이기는 약속</string>
+    <string name="hero_title_1">늦는 사람이\n</string>
+    <string name="hero_title_accent">내는</string>
+    <string name="hero_title_2"> 앱.</string>
+    <string name="hero_desc">딱 한 번, 약속 장소에서 도착 인증.\n지각은 자동으로 계산되고 단톡방엔 결과 카드만 올라갑니다.</string>
+    <string name="join_not_found">그 코드의 약속방을 찾을 수 없어요.</string>
+    <string name="create_room_title">새 약속 만들기</string>
+    <string name="room_name">약속 이름</string>
+    <string name="room_name_placeholder">예) 주말 스터디 모임</string>
+    <string name="date_time">날짜 · 시간</string>
+    <string name="date">날짜</string>
+    <string name="time">시간</string>
+    <string name="meeting_place">만남 장소</string>
+    <string name="tap_map_pin">지도를 눌러 핀을 찍을 수 있어요</string>
+    <string name="place_name">장소 이름</string>
+    <string name="place_name_placeholder">예) 장소 이름을 입력해 주세요</string>
+    <string name="grace_period">지각 유예</string>
+    <string name="minutes">분</string>
+    <string name="friends_title">함께 할 친구</string>
+    <string name="friend_nickname">친구 닉네임</string>
+    <string name="add">추가</string>
+    <string name="create_room_action">약속방 만들기</string>
+    <string name="hs_agreed_ok">OK %1$d/%2$d</string>
+    <string name="hs_late_in_progress">지각 진행</string>
+    <string name="hs_minutes_elapsed">+%1$d분 경과</string>
+    <string name="hs_starting_soon">곧 시작</string>
+    <string name="hs_time_left">%1$s 남음</string>
+    <string name="hs_scheduled">예정</string>
+    <string name="hs_all_ok_starting">전원 OK · 곧 시작</string>
+    <string name="hs_penalty_waiting">벌칙 OK %1$d/%2$d · %3$s 대기</string>
+    <string name="hs_arrived_count">%1$d/%2$d 도착</string>
+    <string name="hs_moving_count">%1$d명 이동 중</string>
+    <string name="hs_most_late">최다 지각 %1$s · %2$d분</string>
+    <string name="hs_no_show_count">미도착 %1$d명</string>
+    <string name="hs_all_on_time">전원 정시 도착 🎉</string>
+
+    <!-- Create Room & Penalty Strings -->
+    <string name="picked_location_map">지도에서 고른 위치</string>
+    <string name="custom_input">직접 입력</string>
+    <string name="map_pin_guide">지도를 눌러 핀을 찍을 수 있어요</string>
+    <string name="no_map_coord_guide">지도에서 위치를 고르지 않으면 좌표 없이 이름만 표시됩니다.</string>
+    <string name="friends_guide">초대 링크로 더 들어올 수 있어요</string>
+    <string name="penalty_guide">2단계 조합 · 누구에게 / 무엇을</string>
+    <string name="grace_guide">이 시간까지는 봐주기</string>
+    <string name="none">없음</string>
+    <string name="minutes_format">%1$d분</string>
+    <string name="create_room_notice_1">약속을 만들면 바로 시작되지 않아요. 친구 전원이 벌칙에 OK 하면 그때 카운트다운이 시작됩니다.</string>
+    <string name="create_room_notice_2">위치는 앱을 연 동안만 사용합니다. 24시간 백그라운드 추적은 하지 않아요.</string>
+
+    <string name="penalty_step_who">누구에게</string>
+    <string name="penalty_step_who_desc">벌칙 대상</string>
+    <string name="penalty_who_all_except_first">1등 제외 전원</string>
+    <string name="penalty_who_late_only">지각생만</string>
+    <string name="penalty_who_last_only">꼴찌만</string>
+    <string name="penalty_solo_title">꼴찌 1명 단독 확정</string>
+    <string name="penalty_solo_body">가장 늦은 1명이 혼자서 · 추첨·분배 없음</string>
+
+    <string name="penalty_step_what">무엇을</string>
+    <string name="penalty_step_what_desc">벌칙 내용</string>
+    <string name="penalty_what_fine">벌금</string>
+    <string name="penalty_what_treat">한턱 쏘기</string>
+    <string name="penalty_what_preset">재밌는 프리셋</string>
+    <string name="penalty_what_custom">직접 만들기</string>
+
+    <string name="fine_per_10min">지각 10분당 벌금</string>
+    <string name="fine_cap">최대 한도</string>
+    <string name="fine_hint">지각 분수를 10분 단위로 올림하고 최대 한도를 넘지 않게 계산합니다. 대상이면 10분 미만도 1단위(10분분)로 쳐요.</string>
+    <string name="treat_item">한턱 쏘기 항목</string>
+    <string name="treat_item_placeholder">예) 스타벅스 커피 쏘기</string>
+    <string name="treat_kind">종류</string>
+    <string name="treat_coffee">☕️ 커피</string>
+    <string name="treat_meal">🍱 밥</string>
+    <string name="treat_drink">🍺 술</string>
+    <string name="treat_dessert">🍰 디저트</string>
+    <string name="preset_select">벌칙 프리셋 선택</string>
+    <string name="custom_title_label">벌칙 제목</string>
+    <string name="custom_title_placeholder">예) 다음 모임 커피 쏘기</string>
+    <string name="custom_rule_label">상세 규칙</string>
+    <string name="custom_rule_placeholder">예) 10분 이상 지각 시 전원에게 커피 구매</string>
+    <string name="invite_code">초대 코드</string>
+    <string name="copy_link">링크 복사</string>
+    <string name="copied">복사됨</string>
+    <string name="search_place_hint">장소 또는 주소 검색</string>
+    <string name="search">검색</string>
+    <string name="current_location">📍 현위치</string>
+    <string name="searching">검색 중…</string>
+    <string name="search_failed">위치를 찾지 못했어요.</string>
+
+    <!-- Google AdMob 공식 테스트 ID: 실제 광고 단위로 교체하세요 -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="admob_interstitial_unit_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+</resources>

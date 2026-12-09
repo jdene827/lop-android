@@ -1,0 +1,89 @@
+name: Android 빌드 (Debug APK · Release AAB)
+
+# GitHub 에 이 android/ 폴더를 저장소 루트로 올리면
+# 푸시할 때마다 무료 러너에서 Debug APK 와 Release AAB 를 자동으로 빌드해
+# Actions 실행 화면의 Artifacts 로 내려받을 수 있습니다.
+#
+# - 서명 키를 GitHub Secrets 에 넣으면 Release AAB 가 업로드 가능한 서명본이 됩니다.
+#   KEYSTORE_BASE64 : keystore(.jks) 파일을 base64 로 인코딩한 문자열
+#   KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
+# - Secrets 가 없으면 서명 없이(unsigned) AAB 를 만들어 아티팩트로 올립니다.
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: assembleDebug · bundleRelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+
+      - name: JDK 17 준비
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 캐시
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: gradlew 실행 권한
+        run: chmod +x ./gradlew
+
+      - name: (선택) 서명 키 복원
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
+            printf 'storeFile=release-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+            echo "✅ keystore.properties 생성 완료 (서명 빌드)"
+          else
+            echo "ℹ️ KEYSTORE_BASE64 가 없어 서명 없이 빌드합니다."
+          fi
+
+      - name: Debug APK 빌드
+        run: ./gradlew --no-daemon :app:assembleDebug --stacktrace
+
+      - name: Release AAB 빌드
+        run: ./gradlew --no-daemon :app:bundleRelease --stacktrace
+
+      - name: Debug APK 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: lop-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Release AAB 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: lop-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 매핑 파일 보관 (크래시 역추적용)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lop-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore
+          retention-days: 14
