@@ -12,6 +12,7 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.lop.app.R
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * 광고 지면 관리.
@@ -28,6 +29,7 @@ object AdMobHelper {
     private const val TAG = "AdMobHelper"
     private var interstitial: InterstitialAd? = null
     private var isShowing: Boolean = false
+    private val loadToken = AtomicInteger(0)
 
     fun initialize(context: Context) {
         MobileAds.initialize(context) {
@@ -38,6 +40,7 @@ object AdMobHelper {
 
     fun loadInterstitial(context: Context) {
         val appContext = context.applicationContext ?: context
+        val requestToken = loadToken.incrementAndGet()
         val adRequest = AdRequest.Builder().build()
         val unitId = appContext.getString(R.string.admob_interstitial_unit_id)
         InterstitialAd.load(
@@ -46,10 +49,18 @@ object AdMobHelper {
             adRequest,
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
+                    if (requestToken != loadToken.get()) {
+                        Log.d(TAG, "최신 요청이 아니므로 전면광고 로드 결과를 무시합니다.")
+                        return
+                    }
                     interstitial = ad
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    if (requestToken != loadToken.get()) {
+                        Log.d(TAG, "최신 요청이 아니므로 전면광고 로드 실패 응답을 무시합니다.")
+                        return
+                    }
                     interstitial = null
                     Log.w(TAG, "전면광고 로드 실패: ${error.message}")
                 }
@@ -92,7 +103,14 @@ object AdMobHelper {
                 loadInterstitial(appContext)
             }
         }
-        ad.show(activity)
+        try {
+            ad.show(activity)
+        } catch (e: Exception) {
+            isShowing = false
+            interstitial = null
+            Log.e(TAG, "전면광고 표시 중 예외 발생: ${e.message}", e)
+            loadInterstitial(appContext)
+        }
     }
 
     private fun findActivity(context: Context): Activity? {
