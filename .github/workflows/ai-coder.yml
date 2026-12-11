@@ -2,9 +2,13 @@ name: AI Coder (Gemini)
 
 on:
   issues:
-    types: [opened, labeled]
+    types: [labeled]
   issue_comment:
     types: [created]
+
+concurrency:
+  group: ai-coder-${{ github.event.issue.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -15,7 +19,7 @@ permissions:
 jobs:
   ai-code:
     if: |
-      (github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'ai-code')) ||
+      (github.event_name == 'issues' && github.event.label.name == 'ai-code') ||
       (github.event_name == 'issue_comment' && !github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -38,12 +42,35 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess, sys, urllib.request
+          import json, os, subprocess, sys, urllib.error, urllib.request
 
           api_key = os.environ.get("GEMINI_API_KEY", "").strip()
           if not api_key:
               print("GEMINI_API_KEY가 비어 있습니다.", file=sys.stderr)
               sys.exit(1)
+
+          models_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+          with urllib.request.urlopen(models_url, timeout=30) as r:
+              models_data = json.loads(r.read().decode("utf-8")).get("models", [])
+
+          candidates = [
+              m["name"] for m in models_data
+              if "generateContent" in m.get("supportedGenerationMethods", [])
+              and "flash" in m.get("name", "").lower()
+              and "lite" not in m.get("name", "").lower()
+          ]
+          if not candidates:
+              candidates = [
+                  m["name"] for m in models_data
+                  if "generateContent" in m.get("supportedGenerationMethods", [])
+              ]
+          if not candidates:
+              print("사용 가능한 Gemini 모델이 없습니다.", file=sys.stderr)
+              sys.exit(1)
+
+          candidates.sort(reverse=True)
+          model_name = candidates[0]
+          print("Selected model:", model_name)
 
           files = subprocess.check_output(
               ["git", "ls-files", "android/app/src", "android/README.md"],
@@ -81,15 +108,19 @@ jobs:
             ]
           }}"""
 
-          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+          url = f"https://generativelanguage.googleapis.com/v1beta/{model_name}:generateContent?key={api_key}"
           req_body = json.dumps({
               "contents": [{"parts": [{"text": prompt}]}],
               "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
           }).encode("utf-8")
 
           req = urllib.request.Request(url, data=req_body, headers={"Content-Type": "application/json"})
-          with urllib.request.urlopen(req, timeout=120) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
+          try:
+              with urllib.request.urlopen(req, timeout=120) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+          except urllib.error.HTTPError as e:
+              print("Gemini HTTPError:", e.code, e.read().decode("utf-8", errors="replace"), file=sys.stderr)
+              sys.exit(1)
 
           raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
           result = json.loads(raw_text)
