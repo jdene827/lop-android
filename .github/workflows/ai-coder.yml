@@ -1,0 +1,138 @@
+name: AI Coder (Gemini)
+
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  ai-code:
+    if: |
+      (github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'ai-code')) ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Git 설정
+        run: |
+          git config user.name "gemini-ai-coder[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Gemini 호출 및 코드 수정
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys, urllib.request
+
+          api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+          if not api_key:
+              print("GEMINI_API_KEY가 비어 있습니다.", file=sys.stderr)
+              sys.exit(1)
+
+          files = subprocess.check_output(
+              ["git", "ls-files", "android/app/src", "android/README.md"],
+              text=True,
+          ).splitlines()
+          file_list = "\n".join(files[:200])
+
+          sample_files = {}
+          for path in files[:15]:
+              if path.endswith((".kt", ".kts", ".xml", ".md")) and os.path.getsize(path) < 30000:
+                  with open(path, "r", encoding="utf-8", errors="replace") as f:
+                      sample_files[path] = f.read()
+
+          prompt = f"""You are an Android coding assistant working on repository jdene827/lop-android.
+          Read the issue below and return ONLY valid JSON with files to create or update inside `android/`.
+          Never touch `.github/`, `gradle.properties`, `google-services.json`, or any keystore/secrets.
+
+          Issue #{os.environ['ISSUE_NUMBER']}: {os.environ['ISSUE_TITLE']}
+          Body:
+          {os.environ.get('ISSUE_BODY', '')}
+          Extra command:
+          {os.environ.get('COMMENT_BODY', '')}
+
+          Repository files under android/app/src:
+          {file_list}
+
+          Sample file contents:
+          {json.dumps(sample_files, ensure_ascii=False)}
+
+          Return JSON strictly in this schema:
+          {{
+            "summary": "short Korean summary of changes",
+            "files": [
+              {{"path": "android/...", "content": "full updated file content"}}
+            ]
+          }}"""
+
+          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+          req_body = json.dumps({
+              "contents": [{"parts": [{"text": prompt}]}],
+              "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+          }).encode("utf-8")
+
+          req = urllib.request.Request(url, data=req_body, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=120) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
+          result = json.loads(raw_text)
+
+          changed = 0
+          for item in result.get("files", []):
+              path = item["path"].lstrip("/")
+              if not path.startswith("android/") or ".." in path:
+                  continue
+              if any(x in path for x in [".github/", "keystore", "gradle.properties", "google-services.json"]):
+                  continue
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(item["content"])
+              changed += 1
+
+          with open("/tmp/ai_summary.txt", "w", encoding="utf-8") as f:
+              f.write(result.get("summary", "AI 수정 완료"))
+
+          if changed == 0:
+              print("변경된 파일이 없습니다.", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: 브랜치 푸시 · PR 생성 · 빌드 트리거
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          BRANCH="ai/issue-${ISSUE_NUMBER}"
+          SUMMARY=$(cat /tmp/ai_summary.txt)
+          git checkout -B "$BRANCH"
+          git add android/
+          git commit -m "ai: #${ISSUE_NUMBER} ${ISSUE_TITLE}"
+          git push -f origin "$BRANCH"
+
+          PR_URL=$(gh pr list --head "$BRANCH" --json url --jq '.[0].url')
+          if [ -z "$PR_URL" ]; then
+            PR_URL=$(gh pr create --base main --head "$BRANCH" \
+              --title "ai: #${ISSUE_NUMBER} ${ISSUE_TITLE}" \
+              --body "Closes #${ISSUE_NUMBER}\n\n${SUMMARY}")
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" --body "🤖 Gemini 작업 완료 → PR 생성: ${PR_URL}\n\n요약: ${SUMMARY}"
+          gh workflow run android-build.yml --ref "$BRANCH"
