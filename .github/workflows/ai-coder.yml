@@ -135,7 +135,7 @@ jobs:
               url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
               payload = json.dumps({
                   "contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+                  "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}, "maxOutputTokens": 65536
               }).encode("utf-8")
               req = urllib.request.Request(
                   url, data=payload,
