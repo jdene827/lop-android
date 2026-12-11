@@ -1,6 +1,8 @@
 package com.lop.app.ads
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.util.Log
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
@@ -25,19 +27,21 @@ object AdMobHelper {
 
     private const val TAG = "AdMobHelper"
     private var interstitial: InterstitialAd? = null
+    private var isShowing: Boolean = false
 
     fun initialize(context: Context) {
         MobileAds.initialize(context) {
-            Log.d(TAG, "MobileAds initialized")
+            Log.d(TAG, "MobileAds 초기화 완료")
         }
         loadInterstitial(context)
     }
 
     fun loadInterstitial(context: Context) {
+        val appContext = context.applicationContext ?: context
         val adRequest = AdRequest.Builder().build()
-        val unitId = context.getString(R.string.admob_interstitial_unit_id)
+        val unitId = appContext.getString(R.string.admob_interstitial_unit_id)
         InterstitialAd.load(
-            context,
+            appContext,
             unitId,
             adRequest,
             object : InterstitialAdLoadCallback() {
@@ -47,7 +51,7 @@ object AdMobHelper {
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     interstitial = null
-                    Log.w(TAG, "interstitial load failed: ${error.message}")
+                    Log.w(TAG, "전면광고 로드 실패: ${error.message}")
                 }
             }
         )
@@ -55,24 +59,50 @@ object AdMobHelper {
 
     /** 정산 결과 화면 진입 시 1회 노출. 광고가 없으면 조용히 넘어갑니다. */
     fun showInterstitial(context: Context) {
+        if (isShowing) {
+            Log.d(TAG, "전면광고가 이미 표시 중이므로 중복 노출을 건너뜁니다.")
+            return
+        }
         val ad = interstitial ?: run {
             loadInterstitial(context)
             return
         }
+        val activity = findActivity(context) ?: run {
+            Log.w(TAG, "Activity를 찾을 수 없어 전면광고를 유지하고 노출을 건너뜁니다.")
+            return
+        }
+
+        val appContext = context.applicationContext ?: context
+        isShowing = true
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() {
+                isShowing = true
+            }
+
             override fun onAdDismissedFullScreenContent() {
+                isShowing = false
                 interstitial = null
-                loadInterstitial(context)
+                loadInterstitial(appContext)
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                isShowing = false
                 interstitial = null
-                loadInterstitial(context)
+                Log.w(TAG, "전면광고 표시 실패: ${error.message}")
+                loadInterstitial(appContext)
             }
         }
-        ad.show(
-            context as? android.app.Activity
-                ?: return
-        )
+        ad.show(activity)
+    }
+
+    private fun findActivity(context: Context): Activity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is Activity) return current
+            val next = current.baseContext
+            if (next == null || next === current) return null
+            current = next
+        }
+        return current as? Activity
     }
 }
