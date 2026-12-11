@@ -236,3 +236,5 @@ keyPassword=********
 ---
 
 LOP v0.0.06 (0006)
+
+GitHub Actions 클라우드 빌드가 활성화되어 있습니다.
