@@ -16,10 +16,18 @@ import kotlinx.coroutines.flow.update
 class DemoRoomRepository : RoomRepository {
 
     private val _rooms = MutableStateFlow<List<Room>>(emptyList())
+
+    override suspend fun myId(): String = "me"
+
     override fun observeRooms(): Flow<List<Room>> = _rooms.asStateFlow()
 
     override suspend fun createRoom(room: Room) {
-        _rooms.update { listOf(room) + it }
+        val saved = room.copy(
+            members = room.members.map { if (it.isMe) it.copy(id = "me") else it },
+            memberIds = listOf("me"),
+            demoSimulation = true
+        )
+        _rooms.update { listOf(saved) + it }
     }
 
     override suspend fun checkIn(roomId: String, memberId: String, atMillis: Long, distanceMeters: Int?) {
@@ -64,7 +72,7 @@ class DemoRoomRepository : RoomRepository {
         _rooms.update { rooms -> rooms.map { if (it.id == roomId) it.copy(draw = draw) else it } }
     }
 
-    override suspend fun findByCode(code: String): Room? =
+    override suspend fun joinByCode(code: String, nickname: String): Room? =
         _rooms.value.firstOrNull { it.code.equals(code.trim(), ignoreCase = true) }
 
     override suspend fun renameMe(nickname: String) {

@@ -51,35 +51,39 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun now(): Long = System.currentTimeMillis() + _clockOffsetMillis.value
 
     fun createRoom(input: CreateRoomInput, onCreated: (Room) -> Unit) {
-        val members = buildList {
-            add(Participant(id = ME_ID, nickname = _nickname.value, isMe = true, baseDistanceMeters = 1800))
-            input.friends.forEachIndexed { index, name ->
-                val offsets = listOf(-6, 4, 9, 12)
-                add(
-                    Participant(
-                        id = "guest_$index",
-                        nickname = name,
-                        plannedOffsetMin = offsets[index % offsets.size],
-                        baseDistanceMeters = 1200 + index * 1100
-                    )
-                )
-            }
-        }
-        val room = Room(
-            id = UUID.randomUUID().toString(),
-            code = input.code,
-            title = input.title.trim(),
-            atMillis = input.atMillis,
-            createdAtMillis = System.currentTimeMillis(),
-            place = input.place,
-            penalty = input.penalty,
-            graceMinutes = input.graceMinutes,
-            members = members,
-            // 약속을 만들면 바로 진행되지 않고, 벌칙 합의 대기(PENDING_AGREEMENT)로 열립니다.
-            status = RoomStatus.PENDING_AGREEMENT,
-            penaltyUpdatedAtMillis = System.currentTimeMillis()
-        )
         viewModelScope.launch {
+            val myId = repository.myId()
+            val members = buildList {
+                add(Participant(id = myId, nickname = _nickname.value, isMe = true, baseDistanceMeters = 1800))
+                if (isDemo) {
+                    input.friends.forEachIndexed { index, name ->
+                        val offsets = listOf(-6, 4, 9, 12)
+                        add(
+                            Participant(
+                                id = "guest_$index",
+                                nickname = name,
+                                plannedOffsetMin = offsets[index % offsets.size],
+                                baseDistanceMeters = 1200 + index * 1100
+                            )
+                        )
+                    }
+                }
+            }
+            val room = Room(
+                id = UUID.randomUUID().toString(),
+                code = input.code,
+                title = input.title.trim(),
+                atMillis = input.atMillis,
+                createdAtMillis = System.currentTimeMillis(),
+                place = input.place,
+                penalty = input.penalty,
+                graceMinutes = input.graceMinutes,
+                members = members,
+                // 약속을 만들면 바로 진행되지 않고, 벌칙 합의 대기(PENDING_AGREEMENT)로 열립니다.
+                status = RoomStatus.PENDING_AGREEMENT,
+                penaltyUpdatedAtMillis = System.currentTimeMillis(),
+                demoSimulation = isDemo
+            )
             repository.createRoom(room)
             onCreated(room)
         }
@@ -90,11 +94,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             onResult(null)
             return
         }
-        viewModelScope.launch { onResult(repository.findByCode(code)) }
+        viewModelScope.launch { onResult(repository.joinByCode(code, _nickname.value)) }
     }
 
     fun checkIn(roomId: String, distanceMeters: Int?) {
-        viewModelScope.launch { repository.checkIn(roomId, ME_ID, now(), distanceMeters) }
+        viewModelScope.launch { repository.checkIn(roomId, repository.myId(), now(), distanceMeters) }
     }
 
     fun settle(roomId: String, onDone: () -> Unit = {}) {
@@ -111,12 +115,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** [👍 이 벌칙에 OK] — 내가 벌칙에 동의합니다. */
-    fun agree(roomId: String, memberId: String = ME_ID) {
-        viewModelScope.launch { repository.agreePenalty(roomId, memberId, now()) }
+    fun agree(roomId: String, memberId: String? = null) {
+        viewModelScope.launch {
+            val id = memberId ?: repository.myId()
+            repository.agreePenalty(roomId, id, now())
+        }
     }
 
     /** 데모 도구: 아직 OK 하지 않은 친구들을 한 번에 OK 처리합니다. */
     fun simulateFriendsAgree(room: Room) {
+        if (!isDemo) return
         val waiting = room.members.filter { !it.isMe && !it.hasAgreed }
         if (waiting.isEmpty()) return
         viewModelScope.launch {
@@ -130,7 +138,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val distance = if (place?.lat != null && place.lng != null) {
             com.lop.app.util.GeoUtils.distanceMeters(place.lat, place.lng, lat, lng)
         } else null
-        viewModelScope.launch { repository.shareLocation(roomId, ME_ID, lat, lng, now(), distance) }
+        viewModelScope.launch { repository.shareLocation(roomId, repository.myId(), lat, lng, now(), distance) }
     }
 
     /** 방장이 벌칙을 수정합니다. 기존 OK 는 모두 초기화됩니다. */
