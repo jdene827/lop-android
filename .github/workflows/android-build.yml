@@ -70,7 +70,7 @@ jobs:
           name: lop-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
 
       - name: Release AAB 빌드 (배포 선택 시)
         if: github.event_name == 'workflow_dispatch' && inputs.build_release == true
@@ -83,7 +83,7 @@ jobs:
           name: lop-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
 
       - name: 매핑 파일 보관 (크래시 역추적용)
         if: always() && github.event_name == 'workflow_dispatch' && inputs.build_release == true
@@ -92,4 +92,4 @@ jobs:
           name: lop-mapping
           path: android/app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3
