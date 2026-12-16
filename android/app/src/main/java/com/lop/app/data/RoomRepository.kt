@@ -10,20 +10,20 @@ import kotlinx.coroutines.flow.Flow
  * Firebase 프로젝트를 연결하면 FirebaseRepository 로 바꿔 끼웁니다.
  */
 interface RoomRepository {
-    fun observeRooms(): Flow<List<Room>>
+    /** 현재 사용자 id (데모 "me", Firebase 익명 uid) */
+    suspend fun myId(): String
 
     suspend fun createRoom(room: Room)
 
-    suspend fun checkIn(roomId: String, memberId: String, atMillis: Long, distanceMeters: Int?)
+    /** 초대 코드로 입장합니다. 없으면 null. */
+    suspend fun joinByCode(code: String, nickname: String): Room?
 
-    suspend fun settle(roomId: String, settledAtMillis: Long)
+    suspend fun renameMe(nickname: String)
 
     /** 룰렛·주사위·사다리타기 결과를 저장합니다. */
     suspend fun setDraw(roomId: String, draw: PenaltyDraw)
 
-    suspend fun findByCode(code: String): Room?
-
-    suspend fun renameMe(nickname: String)
+    suspend fun checkIn(roomId: String, memberId: String, atMillis: Long, distanceMeters: Int?)
 
     /** [👍 이 벌칙에 OK] — 참여자 한 명이 벌칙에 동의합니다. 전원 동의 시 방이 ACTIVE 로 전환됩니다. */
     suspend fun agreePenalty(roomId: String, memberId: String, agreedAtMillis: Long)
@@ -46,4 +46,8 @@ interface RoomRepository {
      * 방이 이미 확정된 뒤의 조정이라 기존 OK 는 건드리지 않습니다.
      */
     suspend fun updatePenaltyLive(roomId: String, penalty: Penalty)
+
+    suspend fun settle(roomId: String, settledAtMillis: Long)
+
+    fun observeRooms(): Flow<List<Room>>
 }

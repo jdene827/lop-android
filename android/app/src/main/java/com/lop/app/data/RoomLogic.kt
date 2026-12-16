@@ -18,12 +18,30 @@ data class MemberUi(
 
 /**
  * 위치는 저장하지 않고, "도착 인증" 시각과 그때의 거리만 남깁니다.
- * 친구의 이동 상태는 데모용 예정 도착 시각으로 계산합니다.
+ * 데모 방(demoSimulation = true)에서는 친구의 이동 상태를 예정 도착 시각으로 계산합니다.
  */
 object RoomLogic {
 
     fun memberUi(room: Room, member: Participant, nowMillis: Long): MemberUi {
         if (member.isMe) {
+            val arrived = member.arrivedAtMillis
+            if (arrived != null) {
+                return MemberUi(
+                    member = member,
+                    status = MemberStatus.ARRIVED,
+                    arrivedAtMillis = arrived,
+                    lateMinutes = minutesBetween(room.atMillis, arrived),
+                    distanceMeters = member.lastDistanceMeters
+                )
+            }
+            return if (nowMillis >= room.atMillis) {
+                MemberUi(member, MemberStatus.MISSING, null, minutesBetween(room.atMillis, nowMillis), member.lastDistanceMeters)
+            } else {
+                MemberUi(member, MemberStatus.MOVING, null, 0, member.lastDistanceMeters)
+            }
+        }
+
+        if (!room.demoSimulation) {
             val arrived = member.arrivedAtMillis
             if (arrived != null) {
                 return MemberUi(

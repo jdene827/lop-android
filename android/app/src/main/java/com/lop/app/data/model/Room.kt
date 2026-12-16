@@ -405,7 +405,10 @@ data class Room(
     /** 벌칙 합의 대기(PENDING_AGREEMENT) → 전원 OK 시 ACTIVE. */
     val status: RoomStatus = RoomStatus.PENDING_AGREEMENT,
     /** 벌칙을 마지막으로 만든/수정한 시각. 수정하면 기존 OK 가 초기화됩니다. */
-    val penaltyUpdatedAtMillis: Long? = null
+    val penaltyUpdatedAtMillis: Long? = null,
+    val memberIds: List<String> = emptyList(),   // 참가자 uid 목록 (보안 규칙·조회용)
+    val ownerUid: String = "",                   // 방장 uid
+    val demoSimulation: Boolean = false          // 데모 도착 시뮬레이션 여부
 ) {
     fun inviteLink(): String = "https://lop.app/r/$code"
 
@@ -427,4 +430,18 @@ data class Room(
         status == RoomStatus.PENDING_AGREEMENT -> "벌칙 합의 대기 ${agreedCount}/${members.size}"
         else -> "진행 중"
     }
+
+    /** 서버에서 읽은 방에 "나" 표시를 다시 계산합니다. (isMe 는 저장하지 않습니다) */
+    fun withMe(uid: String): Room = copy(
+        members = members.map {
+            when {
+                it.id == uid -> it.copy(isMe = true)
+                it.isMe -> it.copy(isMe = false)
+                else -> it
+            }
+        }
+    )
+
+    /** 저장 직전에 "나" 표시를 지웁니다. */
+    fun forWrite(): Room = copy(members = members.map { if (it.isMe) it.copy(isMe = false) else it })
 }
